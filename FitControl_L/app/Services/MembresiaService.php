@@ -14,7 +14,7 @@ class MembresiaService
     {
         return DB::transaction(function () use ($datos): Membresia {
             $tipo = TipoMembresia::lockForUpdate()->findOrFail($datos['tipo_membresia_id']);
-            $estado = EstadoMembresia::where('codigo', EstadoMembresia::ACTIVA)->lockForUpdate()->firstOrFail();
+            $estado = EstadoMembresia::where('codigo', EstadoMembresia::PENDIENTE)->lockForUpdate()->firstOrFail();
             $ultimoId = Membresia::withTrashed()->lockForUpdate()->orderByDesc('id')->value('id') ?? 0;
             $inicio = Carbon::parse($datos['fecha_inicio']);
             $membresia = new Membresia(['codigo' => sprintf('MEM-%06d', $ultimoId + 1), 'cliente_id' => $datos['cliente_id'], 'tipo_membresia_id' => $tipo->id, 'estado_membresia_id' => $estado->id, 'fecha_inicio' => $inicio, 'fecha_fin' => $inicio->copy()->addDays($tipo->duracion_dias), 'precio_contratado' => $datos['precio_contratado'] ?? $tipo->precio_base]);

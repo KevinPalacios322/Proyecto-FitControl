@@ -8,7 +8,7 @@
 </head>
 <body class="bg-light">
     @auth
-        <nav class="navbar navbar-expand bg-white border-bottom"><div class="container"><a class="navbar-brand" href="{{ route('dashboard') }}">FitControl</a><a class="nav-link" href="{{ route('clientes.index') }}">Clientes</a><a class="nav-link" href="{{ route('membresias.index') }}">Membresías</a></div></nav>
+        <nav class="navbar navbar-expand bg-white border-bottom"><div class="container"><a class="navbar-brand" href="{{ route('dashboard') }}">FitControl</a><a class="nav-link" href="{{ route('clientes.index') }}">Clientes</a><a class="nav-link" href="{{ route('membresias.index') }}">Membresías</a><a class="nav-link" href="{{ route('pagos.index') }}">Pagos</a></div></nav>
     @endauth
     <main class="container py-5">
         @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EstadoMembresia extends ModelBase
 {
+    public const PENDIENTE = 'pendiente';
+
     public const ACTIVA = 'activa';
 
     public const VENCIDA = 'vencida';

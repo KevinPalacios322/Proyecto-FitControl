@@ -54,6 +54,7 @@ class CatalogosSeeder extends Seeder
     private function crearEstadosMembresia(): void
     {
         foreach ([
+            ['codigo' => EstadoMembresia::PENDIENTE, 'nombre' => 'Pendiente de pago', 'permite_acceso' => false],
             ['codigo' => EstadoMembresia::ACTIVA, 'nombre' => 'Activa', 'permite_acceso' => true],
             ['codigo' => EstadoMembresia::VENCIDA, 'nombre' => 'Vencida', 'permite_acceso' => false],
             ['codigo' => EstadoMembresia::CANCELADA, 'nombre' => 'Cancelada', 'permite_acceso' => false],

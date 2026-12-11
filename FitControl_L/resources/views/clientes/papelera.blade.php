@@ -1,0 +1,2 @@
+@extends('layouts.app')
+@section('content')<h1 class="h2 mb-4">Papelera de clientes</h1><table class="table"><tbody>@forelse($clientes as $cliente)<tr><td>{{ $cliente->numero_socio }} · {{ $cliente->nombre }} {{ $cliente->apellido }}</td><td><form method="POST" action="{{ route('clientes.restaurar', $cliente->id) }}">@csrf<button class="btn btn-sm btn-success">Restaurar</button></form></td></tr>@empty<tr><td>No hay clientes eliminados.</td></tr>@endforelse</tbody></table>{{ $clientes->links() }}@endsection

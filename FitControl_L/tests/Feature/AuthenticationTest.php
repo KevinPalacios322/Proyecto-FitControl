@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\EstadoCliente;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -63,5 +65,22 @@ class AuthenticationTest extends TestCase
             'password' => 'incorrecta',
         ])->assertUnauthorized()
             ->assertJsonPath('message', 'Credenciales incorrectas.');
+    }
+
+    public function test_la_api_crea_un_cliente_con_numero_de_socio_automatico(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $estado = EstadoCliente::create(['codigo' => 'activo', 'nombre' => 'Activo']);
+
+        $this->postJson('/api/clientes', [
+            'estado_cliente_id' => $estado->id,
+            'nombre' => 'Ana',
+            'apellido' => 'López',
+            'documento_identidad' => '0801199900001',
+            'telefono' => '9999-9999',
+            'fecha_nacimiento' => '1999-01-01',
+        ])->assertCreated()
+            ->assertJsonPath('numero_socio', 'SOC-000001');
     }
 }

@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\EstadoMembresia;
+use App\Models\Membresia;
+use App\Models\TipoMembresia;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class MembresiaService
+{
+    public function crear(array $datos): Membresia
+    {
+        return DB::transaction(function () use ($datos): Membresia {
+            $tipo = TipoMembresia::lockForUpdate()->findOrFail($datos['tipo_membresia_id']);
+            $estado = EstadoMembresia::where('codigo', EstadoMembresia::ACTIVA)->lockForUpdate()->firstOrFail();
+            $ultimoId = Membresia::withTrashed()->lockForUpdate()->orderByDesc('id')->value('id') ?? 0;
+            $inicio = Carbon::parse($datos['fecha_inicio']);
+            $membresia = new Membresia(['codigo' => sprintf('MEM-%06d', $ultimoId + 1), 'cliente_id' => $datos['cliente_id'], 'tipo_membresia_id' => $tipo->id, 'estado_membresia_id' => $estado->id, 'fecha_inicio' => $inicio, 'fecha_fin' => $inicio->copy()->addDays($tipo->duracion_dias), 'precio_contratado' => $datos['precio_contratado'] ?? $tipo->precio_base]);
+            $membresia->save();
+
+            return $membresia;
+        });
+    }
+
+    public function actualizar(Membresia $membresia, array $datos): Membresia
+    {
+        return DB::transaction(function () use ($membresia, $datos): Membresia {
+            $membresia = Membresia::lockForUpdate()->findOrFail($membresia->id);
+            $tipo = TipoMembresia::lockForUpdate()->findOrFail($datos['tipo_membresia_id']);
+            $inicio = Carbon::parse($datos['fecha_inicio']);
+
+            $membresia->fill([
+                'cliente_id' => $datos['cliente_id'],
+                'tipo_membresia_id' => $tipo->id,
+                'fecha_inicio' => $inicio,
+                'fecha_fin' => $inicio->copy()->addDays($tipo->duracion_dias),
+                'precio_contratado' => $datos['precio_contratado'] ?? $membresia->precio_contratado,
+            ]);
+            $membresia->save();
+
+            return $membresia;
+        });
+    }
+
+    public function eliminar(Membresia $membresia): void
+    {
+        DB::transaction(function () use ($membresia): void {
+            Membresia::lockForUpdate()->findOrFail($membresia->id)->delete();
+        });
+    }
+}

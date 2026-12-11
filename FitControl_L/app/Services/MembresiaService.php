@@ -50,4 +50,14 @@ class MembresiaService
             Membresia::lockForUpdate()->findOrFail($membresia->id)->delete();
         });
     }
+
+    public function restaurar(int $id): Membresia
+    {
+        return DB::transaction(function () use ($id): Membresia {
+            $membresia = Membresia::onlyTrashed()->lockForUpdate()->findOrFail($id);
+            $membresia->restore();
+
+            return $membresia;
+        });
+    }
 }

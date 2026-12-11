@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\ClienteController;
+use App\Http\Controllers\Web\MembresiaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -15,4 +16,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/clientes/papelera', [ClienteController::class, 'papelera'])->name('clientes.papelera');
     Route::post('/clientes/{id}/restaurar', [ClienteController::class, 'restaurar'])->whereNumber('id')->name('clientes.restaurar');
     Route::resource('clientes', ClienteController::class);
+    Route::get('/membresias', [MembresiaController::class, 'index'])->name('membresias.index');
+    Route::get('/membresias/create', [MembresiaController::class, 'create'])->name('membresias.create');
+    Route::post('/membresias', [MembresiaController::class, 'store'])->name('membresias.store');
 });

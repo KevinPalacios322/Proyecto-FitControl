@@ -28,10 +28,25 @@ class MembresiaController extends Controller
         return response()->json($s->actualizar($membresia, $r->validated())->load(['cliente', 'tipoMembresia', 'estadoMembresia']));
     }
 
+    public function show(Membresia $membresia): JsonResponse
+    {
+        return response()->json($membresia->load(['cliente', 'tipoMembresia', 'estadoMembresia']));
+    }
+
     public function destroy(Membresia $membresia, MembresiaService $s): JsonResponse
     {
         $s->eliminar($membresia);
 
         return response()->json(null, 204);
+    }
+
+    public function papelera(): JsonResponse
+    {
+        return response()->json(Membresia::onlyTrashed()->with(['cliente', 'tipoMembresia', 'estadoMembresia'])->paginate(15)->withQueryString());
+    }
+
+    public function restaurar(int $id, MembresiaService $s): JsonResponse
+    {
+        return response()->json($s->restaurar($id)->load(['cliente', 'tipoMembresia', 'estadoMembresia']));
     }
 }

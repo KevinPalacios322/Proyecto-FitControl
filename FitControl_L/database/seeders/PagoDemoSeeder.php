@@ -23,9 +23,10 @@ class PagoDemoSeeder extends Seeder
         $tarjeta = MetodoPago::where('codigo', 'tarjeta')->firstOrFail();
 
         foreach ([
-            ['clave' => 'REC-DEMO-001', 'membresia_id' => Membresia::where('codigo', 'MEM-DEMO-001')->value('id'), 'metodo_pago_id' => $efectivo->id, 'estado_pago_id' => $confirmado->id, 'numero_recibo' => 'REC-DEMO-001', 'monto' => 650, 'fecha_pago' => now()->subDays(10), 'referencia' => null],
+            ['clave' => 'REC-DEMO-001', 'membresia_id' => Membresia::where('codigo', 'MEM-DEMO-001')->value('id'), 'metodo_pago_id' => $efectivo->id, 'estado_pago_id' => $confirmado->id, 'numero_recibo' => 'REC-DEMO-001', 'monto' => 1100, 'fecha_pago' => now()->subDays(10), 'referencia' => null],
             ['clave' => 'PAGO-DEMO-002', 'membresia_id' => Membresia::where('codigo', 'MEM-DEMO-002')->value('id'), 'metodo_pago_id' => $transferencia->id, 'estado_pago_id' => $pendiente->id, 'numero_recibo' => null, 'monto' => 1800, 'fecha_pago' => null, 'referencia' => 'TRF-DEMO-002'],
             ['clave' => 'REC-DEMO-003', 'membresia_id' => Membresia::where('codigo', 'MEM-DEMO-003')->value('id'), 'metodo_pago_id' => $tarjeta->id, 'estado_pago_id' => $anulado->id, 'numero_recibo' => 'REC-DEMO-003', 'monto' => 6500, 'fecha_pago' => now()->subDays(370), 'referencia' => 'TAR-DEMO-003'],
+            ['clave' => 'REC-DEMO-004', 'membresia_id' => Membresia::where('codigo', 'MEM-DEMO-004')->value('id'), 'metodo_pago_id' => $efectivo->id, 'estado_pago_id' => $confirmado->id, 'numero_recibo' => 'REC-DEMO-004', 'monto' => 650, 'fecha_pago' => now()->subDays(70), 'referencia' => null],
         ] as $datos) {
             $clave = $datos['clave'];
             unset($datos['clave']);

@@ -8,12 +8,13 @@ class TipoMembresia extends ModelBase
 {
     protected $table = 'tipos_membresia';
 
-    protected $fillable = ['codigo', 'nombre', 'duracion_dias', 'precio_base', 'activo'];
+    protected $fillable = ['codigo', 'nombre', 'duracion_dias', 'precio_base', 'incluye_entrenador', 'activo'];
 
     protected function casts(): array
     {
         return [
             'activo' => 'boolean',
+            'incluye_entrenador' => 'boolean',
             'precio_base' => 'decimal:2',
         ];
     }

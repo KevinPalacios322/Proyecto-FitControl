@@ -7,12 +7,17 @@ use App\Models\Membresia;
 use App\Models\TipoMembresia;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class MembresiaService
 {
     public function crear(array $datos): Membresia
     {
         return DB::transaction(function () use ($datos): Membresia {
+            $tieneMembresia = Membresia::where('cliente_id', $datos['cliente_id'])->whereDate('fecha_fin', '>=', today())->whereHas('estadoMembresia', fn ($estado) => $estado->whereIn('codigo', [EstadoMembresia::PENDIENTE, EstadoMembresia::ACTIVA]))->lockForUpdate()->exists();
+            if ($tieneMembresia) {
+                throw ValidationException::withMessages(['cliente_id' => 'El cliente ya tiene una membresía activa o pendiente de pago.']);
+            }
             $tipo = TipoMembresia::lockForUpdate()->findOrFail($datos['tipo_membresia_id']);
             $estado = EstadoMembresia::where('codigo', EstadoMembresia::PENDIENTE)->lockForUpdate()->firstOrFail();
             $ultimoId = Membresia::withTrashed()->lockForUpdate()->orderByDesc('id')->value('id') ?? 0;

@@ -16,7 +16,6 @@ class IndexClienteRequest extends FormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
-            'estado_cliente_id' => ['nullable', 'integer', Rule::exists('estados_cliente', 'id')->whereNull('deleted_at')],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', Rule::in([10, 15, 25, 50])],
         ];

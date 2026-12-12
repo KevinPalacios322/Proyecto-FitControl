@@ -22,17 +22,17 @@ class ClienteController extends Controller
     {
         $cliente = $service->crear($request->validated());
 
-        return response()->json($cliente->load('estadoCliente'), 201);
+        return response()->json($cliente, 201);
     }
 
     public function show(Cliente $cliente): JsonResponse
     {
-        return response()->json($cliente->load('estadoCliente'));
+        return response()->json($cliente);
     }
 
     public function update(UpdateClienteRequest $request, Cliente $cliente, ClienteService $service): JsonResponse
     {
-        return response()->json($service->actualizar($cliente, $request->validated())->load('estadoCliente'));
+        return response()->json($service->actualizar($cliente, $request->validated()));
     }
 
     public function destroy(Cliente $cliente, ClienteService $service): JsonResponse
@@ -44,11 +44,11 @@ class ClienteController extends Controller
 
     public function papelera(): JsonResponse
     {
-        return response()->json(Cliente::onlyTrashed()->with('estadoCliente')->paginate(15)->withQueryString());
+        return response()->json(Cliente::onlyTrashed()->paginate(15)->withQueryString());
     }
 
     public function restaurar(int $id, ClienteService $service): JsonResponse
     {
-        return response()->json($service->restaurar($id)->load('estadoCliente'));
+        return response()->json($service->restaurar($id));
     }
 }

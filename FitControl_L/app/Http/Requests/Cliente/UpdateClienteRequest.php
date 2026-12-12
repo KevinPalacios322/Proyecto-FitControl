@@ -17,7 +17,6 @@ class UpdateClienteRequest extends FormRequest
         $cliente = $this->route('cliente');
 
         return [
-            'estado_cliente_id' => ['required', 'integer', Rule::exists('estados_cliente', 'id')->whereNull('deleted_at')],
             'nombre' => ['required', 'string', 'max:100'],
             'apellido' => ['required', 'string', 'max:100'],
             'documento_identidad' => ['required', 'string', 'max:30', Rule::unique('clientes', 'documento_identidad')->ignore($cliente->id)],

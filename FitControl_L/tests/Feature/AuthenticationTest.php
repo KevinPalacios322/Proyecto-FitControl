@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\EstadoCliente;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,10 +72,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
         Rol::firstOrCreate(['codigo' => Rol::CLIENTE], ['nombre' => 'Cliente']);
-        $estado = EstadoCliente::create(['codigo' => 'activo', 'nombre' => 'Activo']);
-
         $this->postJson('/api/clientes', [
-            'estado_cliente_id' => $estado->id,
             'nombre' => 'Ana',
             'apellido' => 'López',
             'documento_identidad' => '0801199900001',

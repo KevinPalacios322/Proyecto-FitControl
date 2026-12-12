@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Equipamiento;
-use App\Models\EstadoCliente;
 use App\Models\EstadoEjercicio;
 use App\Models\EstadoMembresia;
 use App\Models\EstadoPago;
@@ -20,7 +19,6 @@ class CatalogosSeeder extends Seeder
     {
         Auth::login(User::where('username', 'admin')->firstOrFail());
 
-        $this->crearEstadosCliente();
         $this->crearTiposMembresia();
         $this->crearEstadosMembresia();
         $this->crearMetodosPago();
@@ -30,21 +28,12 @@ class CatalogosSeeder extends Seeder
         $this->crearEstadosEjercicio();
     }
 
-    private function crearEstadosCliente(): void
-    {
-        foreach ([
-            ['codigo' => EstadoCliente::ACTIVO, 'nombre' => 'Activo'],
-            ['codigo' => EstadoCliente::INACTIVO, 'nombre' => 'Inactivo'],
-        ] as $estado) {
-            EstadoCliente::updateOrCreate(['codigo' => $estado['codigo']], $estado);
-        }
-    }
-
     private function crearTiposMembresia(): void
     {
         foreach ([
-            ['codigo' => 'mensual', 'nombre' => 'Mensual', 'duracion_dias' => 30, 'precio_base' => 650, 'activo' => true],
-            ['codigo' => 'trimestral', 'nombre' => 'Trimestral', 'duracion_dias' => 90, 'precio_base' => 1800, 'activo' => true],
+            ['codigo' => 'mensual', 'nombre' => 'Mensual', 'duracion_dias' => 30, 'precio_base' => 650, 'incluye_entrenador' => false, 'activo' => true],
+            ['codigo' => 'mensual_asesorado', 'nombre' => 'Mensual asesorado', 'duracion_dias' => 30, 'precio_base' => 1100, 'incluye_entrenador' => true, 'activo' => true],
+            ['codigo' => 'trimestral', 'nombre' => 'Trimestral', 'duracion_dias' => 90, 'precio_base' => 1800, 'incluye_entrenador' => false, 'activo' => true],
             ['codigo' => 'anual', 'nombre' => 'Anual', 'duracion_dias' => 365, 'precio_base' => 6500, 'activo' => true],
         ] as $tipo) {
             TipoMembresia::updateOrCreate(['codigo' => $tipo['codigo']], $tipo);

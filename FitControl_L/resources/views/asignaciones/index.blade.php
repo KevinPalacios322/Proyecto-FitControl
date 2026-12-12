@@ -1,0 +1,6 @@
+@extends('layouts.app')
+@section('title', 'Asignar entrenadores | FitControl')
+@section('content')
+<h1 class="h2 mb-4">Asignar entrenadores</h1><p class="text-secondary">Solo se muestran membresías activas, pagadas y con asesoría.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Cliente</th><th>Membresía</th><th>Entrenador actual</th><th>Asignar</th></tr></thead><tbody>@forelse($membresias as $membresia)<tr><td>{{ $membresia->cliente->nombre }} {{ $membresia->cliente->apellido }}</td><td>{{ $membresia->tipoMembresia->nombre }}</td><td>{{ $membresia->cliente->entrenadores->pluck('name')->join(', ') ?: 'Sin asignar' }}</td><td><form method="POST" action="{{ route('asignaciones.entrenador.store') }}" class="d-flex gap-2">@csrf <input type="hidden" name="membresia_id" value="{{ $membresia->id }}"><select class="form-select form-select-sm" name="entrenador_id">@foreach($entrenadores as $entrenador)<option value="{{ $entrenador->id }}">{{ $entrenador->name }} ({{ $entrenador->clientes_asignados_count }}/30)</option>@endforeach</select><button class="btn btn-sm btn-primary">Asignar</button></form></td></tr>@empty<tr><td colspan="4">No hay membresías asesoradas listas para asignar.</td></tr>@endforelse</tbody></table></div>
+@endsection

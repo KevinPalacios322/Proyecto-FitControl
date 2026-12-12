@@ -9,7 +9,7 @@ class ClienteQuery
 {
     public function paginar(array $filtros): LengthAwarePaginator
     {
-        return Cliente::query()->with('estadoCliente')
+        return Cliente::query()
             ->when($filtros['q'] ?? null, function ($query, string $busqueda): void {
                 $query->where(function ($query) use ($busqueda): void {
                     $query->where('numero_socio', 'like', "%{$busqueda}%")
@@ -18,7 +18,6 @@ class ClienteQuery
                         ->orWhere('correo', 'like', "%{$busqueda}%");
                 });
             })
-            ->when($filtros['estado_cliente_id'] ?? null, fn ($query, $estado) => $query->where('estado_cliente_id', $estado))
             ->orderBy('apellido')->orderBy('nombre')
             ->paginate($filtros['per_page'] ?? 15)->withQueryString();
     }

@@ -8,10 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('estados_cliente', function (Blueprint $table): void {
+        Schema::create('notas_entrenador', function (Blueprint $table): void {
             $table->id();
-            $table->string('codigo')->unique();
-            $table->string('nombre');
+            $table->foreignId('cliente_id')->constrained('clientes')->restrictOnDelete();
+            $table->foreignId('entrenador_id')->constrained('users')->restrictOnDelete();
+            $table->text('contenido');
             $table->integer('created_by');
             $table->integer('updated_by')->nullable();
             $table->integer('deleted_by')->nullable();
@@ -22,6 +23,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('estados_cliente');
+        Schema::dropIfExists('notas_entrenador');
     }
 };

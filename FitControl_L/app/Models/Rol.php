@@ -9,6 +9,7 @@ class Rol extends Model
 {
     public const ADMIN = 'admin';
     public const ENTRENADOR = 'entrenador';
+    public const RECEPCIONISTA = 'recepcionista';
     public const CLIENTE = 'cliente';
 
     protected $table = 'roles';

@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Membresia\IndexMembresiaRequest;
 use App\Http\Requests\Membresia\StoreMembresiaRequest;
 use App\Models\Cliente;
+use App\Models\EstadoMembresia;
 use App\Models\TipoMembresia;
+use App\Models\Membresia;
 use App\Queries\MembresiaQuery;
 use App\Services\MembresiaService;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +23,10 @@ class MembresiaController extends Controller
 
     public function create(): View
     {
-        return view('membresias.create', ['clientes' => Cliente::orderBy('nombre')->get(), 'tipos' => TipoMembresia::where('activo', true)->orderBy('nombre')->get()]);
+        $clientes = Cliente::whereDoesntHave('membresias', fn ($query) => $query->whereDate('fecha_fin', '>=', today())->whereHas('estadoMembresia', fn ($estado) => $estado->whereIn('codigo', [EstadoMembresia::PENDIENTE, EstadoMembresia::ACTIVA])))->orderBy('nombre')->get();
+        $renovacion = request('cliente_id') ? Membresia::where('cliente_id', request('cliente_id'))->latest('fecha_fin')->first() : null;
+
+        return view('membresias.create', ['clientes' => $clientes, 'tipos' => TipoMembresia::where('activo', true)->orderBy('nombre')->get(), 'renovacion' => $renovacion]);
     }
 
     public function store(StoreMembresiaRequest $r, MembresiaService $s): RedirectResponse

@@ -12,6 +12,7 @@ class RolesSeeder extends Seeder
         foreach ([
             ['codigo' => Rol::ADMIN, 'nombre' => 'Administrador'],
             ['codigo' => Rol::ENTRENADOR, 'nombre' => 'Entrenador'],
+            ['codigo' => Rol::RECEPCIONISTA, 'nombre' => 'Recepcionista'],
             ['codigo' => Rol::CLIENTE, 'nombre' => 'Cliente'],
         ] as $rol) {
             Rol::updateOrCreate(['codigo' => $rol['codigo']], $rol);

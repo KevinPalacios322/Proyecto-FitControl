@@ -7,7 +7,7 @@ use App\Http\Requests\Cliente\IndexClienteRequest;
 use App\Http\Requests\Cliente\StoreClienteRequest;
 use App\Http\Requests\Cliente\UpdateClienteRequest;
 use App\Models\Cliente;
-use App\Models\EstadoCliente;
+use App\Models\EstadoMembresia;
 use App\Queries\ClienteQuery;
 use App\Services\ClienteService;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +17,7 @@ class ClienteController extends Controller
 {
     public function index(IndexClienteRequest $request, ClienteQuery $query): View
     {
-        $datos = ['clientes' => $query->paginar($request->validated()), 'estados' => EstadoCliente::orderBy('nombre')->get()];
+        $datos = ['clientes' => $query->paginar($request->validated())];
 
         if ($request->ajax()) {
             return view('clientes._tabla', $datos);
@@ -28,7 +28,7 @@ class ClienteController extends Controller
 
     public function create(): View
     {
-        return view('clientes.create', ['estados' => EstadoCliente::orderBy('nombre')->get()]);
+        return view('clientes.create');
     }
 
     public function store(StoreClienteRequest $request, ClienteService $service): RedirectResponse
@@ -40,12 +40,17 @@ class ClienteController extends Controller
 
     public function show(Cliente $cliente): View
     {
-        return view('clientes.show', ['cliente' => $cliente->load('usuario')]);
+        $cliente->load('usuario');
+        $cliente->loadExists(['membresias as tiene_membresia_vigente' => fn ($query) => $query->whereDate('fecha_fin', '>=', today())->whereHas('estadoMembresia', fn ($estado) => $estado->whereIn('codigo', [EstadoMembresia::PENDIENTE, EstadoMembresia::ACTIVA]))]);
+
+        $ultimaMembresia = $cliente->membresias()->with(['tipoMembresia', 'estadoMembresia'])->latest('fecha_fin')->first();
+
+        return view('clientes.show', compact('cliente', 'ultimaMembresia'));
     }
 
     public function edit(Cliente $cliente): View
     {
-        return view('clientes.edit', ['cliente' => $cliente->load('usuario'), 'estados' => EstadoCliente::orderBy('nombre')->get()]);
+        return view('clientes.edit', ['cliente' => $cliente->load('usuario')]);
     }
 
     public function update(UpdateClienteRequest $request, Cliente $cliente, ClienteService $service): RedirectResponse
@@ -64,7 +69,7 @@ class ClienteController extends Controller
 
     public function papelera(): View
     {
-        return view('clientes.papelera', ['clientes' => Cliente::onlyTrashed()->with('estadoCliente')->paginate(15)]);
+        return view('clientes.papelera', ['clientes' => Cliente::onlyTrashed()->paginate(15)]);
     }
 
     public function restaurar(int $id, ClienteService $service): RedirectResponse

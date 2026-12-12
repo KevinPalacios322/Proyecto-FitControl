@@ -16,7 +16,7 @@ class ClienteService
         return DB::transaction(function () use ($datos): Cliente {
             $ultimoId = Cliente::withTrashed()->lockForUpdate()->orderByDesc('id')->value('id') ?? 0;
             $usuario = User::create(['rol_id' => Rol::where('codigo', Rol::CLIENTE)->valueOrFail('id'), 'name' => "{$datos['nombre']} {$datos['apellido']}", 'email' => $datos['correo'], 'username' => $datos['username'], 'password' => Hash::make($datos['password'])]);
-            $cliente = new Cliente(Arr::only($datos, ['estado_cliente_id', 'nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento']) + ['user_id' => $usuario->id, 'numero_socio' => sprintf('SOC-%06d', $ultimoId + 1)]);
+            $cliente = new Cliente(Arr::only($datos, ['nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento']) + ['user_id' => $usuario->id, 'numero_socio' => sprintf('SOC-%06d', $ultimoId + 1)]);
             $cliente->save();
 
             return $cliente;
@@ -27,7 +27,7 @@ class ClienteService
     {
         return DB::transaction(function () use ($cliente, $datos): Cliente {
             $cliente = Cliente::lockForUpdate()->findOrFail($cliente->id);
-            $cliente->fill(Arr::only($datos, ['estado_cliente_id', 'nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento']));
+            $cliente->fill(Arr::only($datos, ['nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento']));
             $cliente->save();
             $usuario = User::lockForUpdate()->findOrFail($cliente->user_id);
             $usuario->fill(['name' => "{$cliente->nombre} {$cliente->apellido}", 'email' => $cliente->correo, 'username' => $datos['username']]);

@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('nombre');
             $table->unsignedInteger('duracion_dias');
             $table->decimal('precio_base', 10, 2);
+            $table->boolean('incluye_entrenador')->default(false);
             $table->boolean('activo')->default(true);
             $table->integer('created_by');
             $table->integer('updated_by')->nullable();

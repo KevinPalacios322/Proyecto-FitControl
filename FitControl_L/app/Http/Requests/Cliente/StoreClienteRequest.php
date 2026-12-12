@@ -15,7 +15,6 @@ class StoreClienteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'estado_cliente_id' => ['required', 'integer', Rule::exists('estados_cliente', 'id')->whereNull('deleted_at')],
             'nombre' => ['required', 'string', 'max:100'],
             'apellido' => ['required', 'string', 'max:100'],
             'documento_identidad' => ['required', 'string', 'max:30', 'unique:clientes,documento_identidad'],

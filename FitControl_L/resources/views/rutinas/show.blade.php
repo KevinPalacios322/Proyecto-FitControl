@@ -1,29 +1,8 @@
 @extends('layouts.app')
 @section('title', $rutina->nombre . ' | FitControl')
 @section('content')
-<div class="mb-4"><h1 class="h2">{{ $rutina->nombre }}</h1><p class="text-secondary">{{ $rutina->cliente->nombre }} {{ $rutina->cliente->apellido }}</p></div>
-<div class="row g-3">
-@foreach($rutina->dias as $dia)
-    <div class="col-lg">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5">{{ $dia->nombreDia() }}</h2>
-                @foreach($dia->ejercicios as $item)
-                    <div class="border-top py-2"><strong>{{ $item->ejercicio->nombre }}</strong><br><small>{{ $item->series_objetivo }} series · {{ $item->repeticiones_objetivo }} rep. · {{ $item->descanso_segundos }} s descanso</small></div>
-                @endforeach
-            </div>
-            <div class="card-footer">
-                <form method="POST" action="{{ route('rutinas.dias.ejercicios.store', [$rutina, $dia]) }}">
-                    @csrf
-                    <select class="form-select form-select-sm mb-2" name="ejercicio_id" required><option value="">Agregar ejercicio</option>@foreach($ejercicios as $ejercicio)<option value="{{ $ejercicio->id }}">{{ $ejercicio->nombre }}</option>@endforeach</select>
-                    <input class="form-control form-control-sm mb-2" name="series_objetivo" type="number" min="1" value="3" required>
-                    <input class="form-control form-control-sm mb-2" name="repeticiones_objetivo" value="8-12" required>
-                    <input class="form-control form-control-sm mb-2" name="descanso_segundos" type="number" min="0" value="60" required>
-                    <button class="btn btn-sm btn-outline-primary">Agregar</button>
-                </form>
-            </div>
-        </div>
-    </div>
-@endforeach
-</div>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4"><div><p class="text-primary fw-semibold mb-1">PLAN DE ENTRENAMIENTO</p><h1 class="page-title h2 mb-1">{{ $rutina->nombre }}</h1><p class="text-secondary mb-0">{{ $rutina->cliente->nombre }} {{ $rutina->cliente->apellido }}</p></div><a class="btn btn-outline-primary mt-3 mt-md-0" href="{{ route('rutinas.index') }}">Volver a rutinas</a></div>
+<ul class="nav nav-pills gap-2 mb-4" id="diasRutina" role="tablist">@foreach($rutina->dias as $dia)<li class="nav-item" role="presentation"><button class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="pill" data-bs-target="#dia-{{ $dia->id }}" type="button">{{ $dia->nombreDia() }} <span class="badge text-bg-light ms-1">{{ $dia->ejercicios->count() }}</span></button></li>@endforeach</ul>
+<div class="tab-content">@foreach($rutina->dias as $dia)<div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="dia-{{ $dia->id }}"><div class="row g-4"><div class="col-lg-8"><div class="card"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Ejercicios de {{ $dia->nombreDia() }}</h2><span class="text-secondary small">{{ $dia->ejercicios->count() }} programados</span></div>@forelse($dia->ejercicios as $item)<div class="d-flex align-items-center gap-3 py-3 border-top"><div class="metric-icon flex-shrink-0">{{ $item->orden }}</div><div class="flex-grow-1"><strong>{{ $item->ejercicio->nombre }}</strong><div class="text-secondary small">{{ $item->notas ?: 'Sin observaciones adicionales' }}</div></div><div class="d-flex flex-wrap gap-2"><span class="badge rounded-pill text-bg-primary">{{ $item->series_objetivo }} series</span><span class="badge rounded-pill text-bg-light">{{ $item->repeticiones_objetivo }} rep.</span><span class="badge rounded-pill text-bg-light">{{ $item->descanso_segundos }} s</span></div></div>@empty<div class="empty-state py-4">Aún no hay ejercicios para este día.</div>@endforelse</div></div></div><div class="col-lg-4"><div class="card"><div class="card-body"><h2 class="h5 mb-3">Agregar ejercicio</h2><form method="POST" action="{{ route('rutinas.dias.ejercicios.store', [$rutina, $dia]) }}">@csrf <label class="form-label small fw-semibold">Ejercicio</label><select class="form-select mb-3" name="ejercicio_id" required><option value="">Selecciona uno</option>@foreach($ejercicios as $ejercicio)<option value="{{ $ejercicio->id }}">{{ $ejercicio->nombre }}</option>@endforeach</select><label class="form-label small fw-semibold">Series</label><input class="form-control mb-3" name="series_objetivo" type="number" min="1" value="3" required><label class="form-label small fw-semibold">Repeticiones</label><input class="form-control mb-3" name="repeticiones_objetivo" value="8-12" required><label class="form-label small fw-semibold">Descanso en segundos</label><input class="form-control mb-3" name="descanso_segundos" type="number" min="0" value="60" required><button class="btn btn-primary w-100">Agregar ejercicio</button></form></div></div></div></div></div>@endforeach</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 @endsection

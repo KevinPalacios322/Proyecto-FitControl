@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('clientes', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('user_id')->unique()->constrained('users')->restrictOnDelete();
-            $table->foreignId('estado_cliente_id')->constrained('estados_cliente')->restrictOnDelete();
             $table->string('numero_socio')->unique();
             $table->string('nombre');
             $table->string('apellido');

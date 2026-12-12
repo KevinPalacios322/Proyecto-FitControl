@@ -11,16 +11,11 @@ class Cliente extends ModelBase
 {
     protected $table = 'clientes';
 
-    protected $fillable = ['user_id', 'estado_cliente_id', 'numero_socio', 'nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento'];
+    protected $fillable = ['user_id', 'numero_socio', 'nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento'];
 
     protected function casts(): array
     {
         return ['fecha_nacimiento' => 'date'];
-    }
-
-    public function estadoCliente(): BelongsTo
-    {
-        return $this->belongsTo(EstadoCliente::class, 'estado_cliente_id');
     }
 
     public function usuario(): BelongsTo
@@ -56,5 +51,10 @@ class Cliente extends ModelBase
     public function progresos(): HasMany
     {
         return $this->hasMany(ProgresoCliente::class, 'cliente_id')->orderByDesc('fecha');
+    }
+
+    public function notasEntrenador(): HasMany
+    {
+        return $this->hasMany(NotaEntrenador::class, 'cliente_id')->latest();
     }
 }

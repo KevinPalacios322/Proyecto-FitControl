@@ -10,6 +10,8 @@ use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\RutinaController;
 use App\Http\Controllers\Web\EntrenamientoController;
 use App\Http\Controllers\Web\ProgresoController;
+use App\Http\Controllers\Web\AsignacionEntrenadorController;
+use App\Http\Controllers\Web\MisClientesController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -21,12 +23,14 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::get('/mi-perfil', [PerfilController::class, 'show'])->name('perfil.show');
-    Route::get('/rutinas', [RutinaController::class, 'index'])->name('rutinas.index');
-    Route::get('/rutinas/create', [RutinaController::class, 'create'])->name('rutinas.create');
-    Route::post('/rutinas', [RutinaController::class, 'store'])->name('rutinas.store');
-    Route::get('/rutinas/{rutina}', [RutinaController::class, 'show'])->name('rutinas.show');
-    Route::delete('/rutinas/{rutina}', [RutinaController::class, 'destroy'])->name('rutinas.destroy');
-    Route::post('/rutinas/{rutina}/dias/{dia}/ejercicios', [RutinaController::class, 'agregarEjercicio'])->name('rutinas.dias.ejercicios.store');
+    Route::middleware('rol:admin,entrenador,cliente')->group(function (): void {
+        Route::get('/rutinas', [RutinaController::class, 'index'])->name('rutinas.index');
+        Route::get('/rutinas/create', [RutinaController::class, 'create'])->name('rutinas.create');
+        Route::post('/rutinas', [RutinaController::class, 'store'])->name('rutinas.store');
+        Route::get('/rutinas/{rutina}', [RutinaController::class, 'show'])->name('rutinas.show');
+        Route::delete('/rutinas/{rutina}', [RutinaController::class, 'destroy'])->name('rutinas.destroy');
+        Route::post('/rutinas/{rutina}/dias/{dia}/ejercicios', [RutinaController::class, 'agregarEjercicio'])->name('rutinas.dias.ejercicios.store');
+    });
     Route::middleware('rol:cliente')->group(function (): void {
         Route::get('/progreso', [ProgresoController::class, 'index'])->name('progreso.index');
         Route::post('/progreso/objetivo', [ProgresoController::class, 'guardarObjetivo'])->name('progreso.objetivo');
@@ -38,7 +42,9 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/entrenamientos/{dia}', [EntrenamientoController::class, 'store'])->name('entrenamientos.store');
     });
 
-    Route::middleware('rol:admin')->group(function (): void {
+    Route::middleware('rol:admin,recepcionista')->group(function (): void {
+    Route::get('/asignaciones-entrenador', [AsignacionEntrenadorController::class, 'index'])->name('asignaciones.entrenador.index');
+    Route::post('/asignaciones-entrenador', [AsignacionEntrenadorController::class, 'store'])->name('asignaciones.entrenador.store');
     Route::get('/clientes/papelera', [ClienteController::class, 'papelera'])->name('clientes.papelera');
     Route::post('/clientes/{id}/restaurar', [ClienteController::class, 'restaurar'])->whereNumber('id')->name('clientes.restaurar');
     Route::resource('clientes', ClienteController::class);
@@ -58,5 +64,11 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/ejercicios/papelera', [EjercicioController::class, 'papelera'])->name('ejercicios.papelera');
     Route::post('/ejercicios/{id}/restaurar', [EjercicioController::class, 'restaurar'])->whereNumber('id')->name('ejercicios.restaurar');
     Route::resource('ejercicios', EjercicioController::class);
+    });
+
+    Route::middleware('rol:entrenador')->group(function (): void {
+        Route::get('/mis-clientes', [MisClientesController::class, 'index'])->name('entrenador.clientes.index');
+        Route::get('/mis-clientes/{cliente}', [MisClientesController::class, 'show'])->name('entrenador.clientes.show');
+        Route::post('/mis-clientes/{cliente}/notas', [MisClientesController::class, 'guardarNota'])->name('entrenador.clientes.notas.store');
     });
 });

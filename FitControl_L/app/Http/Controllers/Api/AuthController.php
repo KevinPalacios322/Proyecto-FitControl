@@ -43,10 +43,10 @@ class AuthController extends Controller
     }
 
     /**
-     * @return array<string, int|string>
+     * @return array<string, int|string|null>
      */
     private function userData(User $user): array
     {
-        return $user->only(['id', 'name', 'email', 'username']);
+        return $user->only(['id', 'name', 'email', 'username']) + ['rol' => $user->rol->codigo, 'cliente_id' => $user->cliente?->id];
     }
 }

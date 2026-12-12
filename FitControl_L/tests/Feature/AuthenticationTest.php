@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\EstadoCliente;
+use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -71,6 +72,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
+        Rol::firstOrCreate(['codigo' => Rol::CLIENTE], ['nombre' => 'Cliente']);
         $estado = EstadoCliente::create(['codigo' => 'activo', 'nombre' => 'Activo']);
 
         $this->postJson('/api/clientes', [
@@ -79,8 +81,13 @@ class AuthenticationTest extends TestCase
             'apellido' => 'López',
             'documento_identidad' => '0801199900001',
             'telefono' => '9999-9999',
+            'correo' => 'ana.lopez@fitcontrol.test',
             'fecha_nacimiento' => '1999-01-01',
+            'username' => 'ana.lopez',
+            'password' => '12345678',
+            'password_confirmation' => '12345678',
         ])->assertCreated()
-            ->assertJsonPath('numero_socio', 'SOC-000001');
+            ->assertJsonPath('numero_socio', 'SOC-000001')
+            ->assertJsonPath('correo', 'ana.lopez@fitcontrol.test');
     }
 }

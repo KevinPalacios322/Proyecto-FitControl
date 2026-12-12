@@ -22,8 +22,10 @@ class UpdateClienteRequest extends FormRequest
             'apellido' => ['required', 'string', 'max:100'],
             'documento_identidad' => ['required', 'string', 'max:30', Rule::unique('clientes', 'documento_identidad')->ignore($cliente->id)],
             'telefono' => ['required', 'string', 'max:25'],
-            'correo' => ['nullable', 'email', 'max:255'],
+            'correo' => ['required', 'email', 'max:255', Rule::unique('clientes', 'correo')->ignore($cliente->id), Rule::unique('users', 'email')->ignore($cliente->user_id)],
             'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
+            'username' => ['required', 'string', 'min:4', 'max:100', Rule::unique('users', 'username')->ignore($cliente->user_id)],
+            'password' => ['nullable', 'string', 'min:8', 'max:255', 'confirmed'],
         ];
     }
 }

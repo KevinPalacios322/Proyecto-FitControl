@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Rol;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -13,8 +14,19 @@ class UsuarioApiSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@fitcontrol.test'],
             [
+                'rol_id' => Rol::where('codigo', Rol::ADMIN)->valueOrFail('id'),
                 'name' => 'Administrador',
                 'username' => 'admin',
+                'password' => Hash::make('12345678'),
+            ],
+        );
+
+        User::updateOrCreate(
+            ['email' => 'entrenador@fitcontrol.test'],
+            [
+                'rol_id' => Rol::where('codigo', Rol::ENTRENADOR)->valueOrFail('id'),
+                'name' => 'Entrenador Demo',
+                'username' => 'entrenador',
                 'password' => Hash::make('12345678'),
             ],
         );

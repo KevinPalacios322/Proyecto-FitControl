@@ -40,12 +40,12 @@ class ClienteController extends Controller
 
     public function show(Cliente $cliente): View
     {
-        return view('clientes.show', compact('cliente'));
+        return view('clientes.show', ['cliente' => $cliente->load('usuario')]);
     }
 
     public function edit(Cliente $cliente): View
     {
-        return view('clientes.edit', ['cliente' => $cliente, 'estados' => EstadoCliente::orderBy('nombre')->get()]);
+        return view('clientes.edit', ['cliente' => $cliente->load('usuario'), 'estados' => EstadoCliente::orderBy('nombre')->get()]);
     }
 
     public function update(UpdateClienteRequest $request, Cliente $cliente, ClienteService $service): RedirectResponse

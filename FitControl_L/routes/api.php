@@ -13,6 +13,8 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+
+    Route::middleware('rol:admin')->group(function (): void {
     Route::get('/clientes/papelera', [ClienteController::class, 'papelera']);
     Route::post('/clientes/{id}/restaurar', [ClienteController::class, 'restaurar'])->whereNumber('id');
     Route::apiResource('clientes', ClienteController::class)->whereNumber('cliente')->names('api.clientes');
@@ -27,7 +29,11 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::post('/pagos/{pago}/confirmar', [PagoController::class, 'confirmar'])->whereNumber('pago');
     Route::post('/asistencias', [AsistenciaController::class, 'store']);
     Route::post('/asistencias/{asistencia}/salida', [AsistenciaController::class, 'salida'])->whereNumber('asistencia');
+    });
+
+    Route::middleware('rol:admin,entrenador')->group(function (): void {
     Route::get('/ejercicios/papelera', [EjercicioController::class, 'papelera']);
     Route::post('/ejercicios/{id}/restaurar', [EjercicioController::class, 'restaurar'])->whereNumber('id');
     Route::apiResource('ejercicios', EjercicioController::class)->whereNumber('ejercicio')->names('api.ejercicios');
+    });
 });

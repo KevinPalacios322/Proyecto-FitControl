@@ -33,7 +33,7 @@ class AuthController extends Controller
 
     public function dashboard(): View
     {
-        return view('dashboard');
+        return view('dashboard', ['usuario' => auth()->user()->load('rol')]);
     }
 
     public function destroy(Request $request): RedirectResponse

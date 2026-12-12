@@ -20,8 +20,10 @@ class StoreClienteRequest extends FormRequest
             'apellido' => ['required', 'string', 'max:100'],
             'documento_identidad' => ['required', 'string', 'max:30', 'unique:clientes,documento_identidad'],
             'telefono' => ['required', 'string', 'max:25'],
-            'correo' => ['nullable', 'email', 'max:255'],
+            'correo' => ['required', 'email', 'max:255', 'unique:clientes,correo', 'unique:users,email'],
             'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
+            'username' => ['required', 'string', 'min:4', 'max:100', 'unique:users,username'],
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
         ];
     }
 }

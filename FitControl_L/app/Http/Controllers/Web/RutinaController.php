@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cliente;
+use App\Models\Ejercicio;
+use App\Models\Rol;
+use App\Models\Rutina;
+use App\Models\RutinaDia;
+use App\Services\RutinaService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class RutinaController extends Controller
+{
+    public function index(): View
+    {
+        $usuario = auth()->user();
+        $rutinas = Rutina::with('cliente')->when($usuario->tieneRol(Rol::CLIENTE), fn ($q) => $q->where('cliente_id', $usuario->cliente->id))->when($usuario->tieneRol(Rol::ENTRENADOR), fn ($q) => $q->whereHas('cliente.entrenadores', fn ($r) => $r->whereKey($usuario->id)))->latest()->paginate(15);
+        return view('rutinas.index', compact('rutinas'));
+    }
+
+    public function create(): View
+    {
+        return view('rutinas.create', ['clientes' => $this->clientesDisponibles()]);
+    }
+
+    public function store(Request $request, RutinaService $service): RedirectResponse
+    {
+        $datos = $request->validate(['cliente_id' => ['required', 'integer', 'exists:clientes,id'], 'nombre' => ['required', 'string', 'max:100'], 'descripcion' => ['nullable', 'string', 'max:1000']]);
+        $rutina = $service->crear($request->user(), $datos);
+        return redirect()->route('rutinas.show', $rutina)->with('success', 'Rutina creada. Agrega ejercicios a cada día.');
+    }
+
+    public function show(Rutina $rutina, RutinaService $service): View
+    {
+        $rutina->load('cliente', 'dias.ejercicios.ejercicio');
+        abort_unless($service->puedeGestionar(auth()->user(), $rutina->cliente), 403);
+        return view('rutinas.show', ['rutina' => $rutina, 'ejercicios' => Ejercicio::with('estadoEjercicio')->whereHas('estadoEjercicio', fn ($q) => $q->where('codigo', 'activo'))->orderBy('nombre')->get()]);
+    }
+
+    public function destroy(Rutina $rutina, RutinaService $service): RedirectResponse
+    {
+        $service->eliminar(request()->user(), $rutina);
+        return redirect()->route('rutinas.index')->with('success', 'Rutina eliminada. Ya puedes crear otra.');
+    }
+
+    public function agregarEjercicio(Request $request, Rutina $rutina, RutinaDia $dia, RutinaService $service): RedirectResponse
+    {
+        abort_unless($dia->rutina_id === $rutina->id, 404);
+        $datos = $request->validate(['ejercicio_id' => ['required', 'integer', 'exists:ejercicios,id'], 'series_objetivo' => ['required', 'integer', 'min:1', 'max:20'], 'repeticiones_objetivo' => ['required', 'string', 'max:30'], 'descanso_segundos' => ['required', 'integer', 'min:0', 'max:3600'], 'notas' => ['nullable', 'string', 'max:1000']]);
+        $service->agregarEjercicio($request->user(), $dia, $datos);
+        return back()->with('success', 'Ejercicio agregado al día.');
+    }
+
+    private function clientesDisponibles()
+    {
+        $usuario = auth()->user();
+        if ($usuario->tieneRol(Rol::CLIENTE)) return Cliente::whereKey($usuario->cliente->id)->get();
+        if ($usuario->tieneRol(Rol::ENTRENADOR)) return $usuario->clientesAsignados()->orderBy('nombre')->get();
+        return Cliente::orderBy('nombre')->get();
+    }
+}

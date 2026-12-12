@@ -6,6 +6,10 @@ use App\Http\Controllers\Web\MembresiaController;
 use App\Http\Controllers\Web\PagoController;
 use App\Http\Controllers\Web\AsistenciaController;
 use App\Http\Controllers\Web\EjercicioController;
+use App\Http\Controllers\Web\PerfilController;
+use App\Http\Controllers\Web\RutinaController;
+use App\Http\Controllers\Web\EntrenamientoController;
+use App\Http\Controllers\Web\ProgresoController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -16,6 +20,25 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+    Route::get('/mi-perfil', [PerfilController::class, 'show'])->name('perfil.show');
+    Route::get('/rutinas', [RutinaController::class, 'index'])->name('rutinas.index');
+    Route::get('/rutinas/create', [RutinaController::class, 'create'])->name('rutinas.create');
+    Route::post('/rutinas', [RutinaController::class, 'store'])->name('rutinas.store');
+    Route::get('/rutinas/{rutina}', [RutinaController::class, 'show'])->name('rutinas.show');
+    Route::delete('/rutinas/{rutina}', [RutinaController::class, 'destroy'])->name('rutinas.destroy');
+    Route::post('/rutinas/{rutina}/dias/{dia}/ejercicios', [RutinaController::class, 'agregarEjercicio'])->name('rutinas.dias.ejercicios.store');
+    Route::middleware('rol:cliente')->group(function (): void {
+        Route::get('/progreso', [ProgresoController::class, 'index'])->name('progreso.index');
+        Route::post('/progreso/objetivo', [ProgresoController::class, 'guardarObjetivo'])->name('progreso.objetivo');
+        Route::post('/progreso/registro', [ProgresoController::class, 'guardarRegistro'])->name('progreso.registro');
+        Route::get('/entrenamientos', [EntrenamientoController::class, 'index'])->name('entrenamientos.index');
+        Route::get('/entrenamientos/actividad', [EntrenamientoController::class, 'actividad'])->name('entrenamientos.actividad');
+        Route::get('/entrenamientos/historial', [EntrenamientoController::class, 'historial'])->name('entrenamientos.historial');
+        Route::get('/entrenamientos/{dia}', [EntrenamientoController::class, 'show'])->name('entrenamientos.show');
+        Route::post('/entrenamientos/{dia}', [EntrenamientoController::class, 'store'])->name('entrenamientos.store');
+    });
+
+    Route::middleware('rol:admin')->group(function (): void {
     Route::get('/clientes/papelera', [ClienteController::class, 'papelera'])->name('clientes.papelera');
     Route::post('/clientes/{id}/restaurar', [ClienteController::class, 'restaurar'])->whereNumber('id')->name('clientes.restaurar');
     Route::resource('clientes', ClienteController::class);
@@ -29,7 +52,11 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/asistencias', [AsistenciaController::class, 'index'])->name('asistencias.index');
     Route::post('/asistencias', [AsistenciaController::class, 'store'])->name('asistencias.store');
     Route::post('/asistencias/{asistencia}/salida', [AsistenciaController::class, 'salida'])->name('asistencias.salida');
+    });
+
+    Route::middleware('rol:admin,entrenador')->group(function (): void {
     Route::get('/ejercicios/papelera', [EjercicioController::class, 'papelera'])->name('ejercicios.papelera');
     Route::post('/ejercicios/{id}/restaurar', [EjercicioController::class, 'restaurar'])->whereNumber('id')->name('ejercicios.restaurar');
     Route::resource('ejercicios', EjercicioController::class);
+    });
 });

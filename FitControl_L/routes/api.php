@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\MembresiaController;
 use App\Http\Controllers\Api\PagoController;
+use App\Http\Controllers\Api\EjercicioController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
@@ -26,4 +27,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::post('/pagos/{pago}/confirmar', [PagoController::class, 'confirmar'])->whereNumber('pago');
     Route::post('/asistencias', [AsistenciaController::class, 'store']);
     Route::post('/asistencias/{asistencia}/salida', [AsistenciaController::class, 'salida'])->whereNumber('asistencia');
+    Route::get('/ejercicios/papelera', [EjercicioController::class, 'papelera']);
+    Route::post('/ejercicios/{id}/restaurar', [EjercicioController::class, 'restaurar'])->whereNumber('id');
+    Route::apiResource('ejercicios', EjercicioController::class)->whereNumber('ejercicio')->names('api.ejercicios');
 });

@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\ClienteController;
 use App\Http\Controllers\Web\MembresiaController;
 use App\Http\Controllers\Web\PagoController;
 use App\Http\Controllers\Web\AsistenciaController;
+use App\Http\Controllers\Web\EjercicioController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -28,4 +29,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/asistencias', [AsistenciaController::class, 'index'])->name('asistencias.index');
     Route::post('/asistencias', [AsistenciaController::class, 'store'])->name('asistencias.store');
     Route::post('/asistencias/{asistencia}/salida', [AsistenciaController::class, 'salida'])->name('asistencias.salida');
+    Route::get('/ejercicios/papelera', [EjercicioController::class, 'papelera'])->name('ejercicios.papelera');
+    Route::post('/ejercicios/{id}/restaurar', [EjercicioController::class, 'restaurar'])->whereNumber('id')->name('ejercicios.restaurar');
+    Route::resource('ejercicios', EjercicioController::class);
 });

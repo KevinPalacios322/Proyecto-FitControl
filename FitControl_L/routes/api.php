@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AsistenciaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\MembresiaController;
@@ -23,4 +24,6 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::delete('/membresias/{membresia}', [MembresiaController::class, 'destroy'])->whereNumber('membresia');
     Route::post('/pagos', [PagoController::class, 'store']);
     Route::post('/pagos/{pago}/confirmar', [PagoController::class, 'confirmar'])->whereNumber('pago');
+    Route::post('/asistencias', [AsistenciaController::class, 'store']);
+    Route::post('/asistencias/{asistencia}/salida', [AsistenciaController::class, 'salida'])->whereNumber('asistencia');
 });

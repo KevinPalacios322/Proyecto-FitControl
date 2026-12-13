@@ -8,6 +8,7 @@ use App\Http\Requests\Cliente\StoreClienteRequest;
 use App\Http\Requests\Cliente\UpdateClienteRequest;
 use App\Models\Cliente;
 use App\Models\EstadoMembresia;
+use App\Models\Pago;
 use App\Queries\ClienteQuery;
 use App\Services\ClienteService;
 use Illuminate\Http\RedirectResponse;
@@ -44,8 +45,9 @@ class ClienteController extends Controller
         $cliente->loadExists(['membresias as tiene_membresia_vigente' => fn ($query) => $query->whereDate('fecha_fin', '>=', today())->whereHas('estadoMembresia', fn ($estado) => $estado->whereIn('codigo', [EstadoMembresia::PENDIENTE, EstadoMembresia::ACTIVA]))]);
 
         $ultimaMembresia = $cliente->membresias()->with(['tipoMembresia', 'estadoMembresia'])->latest('fecha_fin')->first();
+        $pagos = Pago::with(['membresia', 'metodoPago', 'estadoPago'])->whereHas('membresia', fn ($membresia) => $membresia->where('cliente_id', $cliente->id))->latest()->get();
 
-        return view('clientes.show', compact('cliente', 'ultimaMembresia'));
+        return view('clientes.show', compact('cliente', 'ultimaMembresia', 'pagos'));
     }
 
     public function edit(Cliente $cliente): View
@@ -65,6 +67,15 @@ class ClienteController extends Controller
         $service->eliminar($cliente);
 
         return redirect()->route('clientes.index')->with('success', 'Cliente enviado a la papelera.');
+    }
+
+    public function reenviarVerificacion(Cliente $cliente): RedirectResponse
+    {
+        $usuario = $cliente->usuario;
+        if (! $usuario || $usuario->hasVerifiedEmail()) return back()->with('success', 'Este cliente ya tiene el correo verificado.');
+        $usuario->sendEmailVerificationNotification();
+
+        return back()->with('success', 'Correo de verificacion reenviado a '.$cliente->correo.'.');
     }
 
     public function papelera(): View

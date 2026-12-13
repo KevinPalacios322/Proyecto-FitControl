@@ -18,10 +18,11 @@ class UsuarioApiSeeder extends Seeder
                 'name' => 'Administrador',
                 'username' => 'admin',
                 'password' => Hash::make('12345678'),
+                'email_verified_at' => now(),
             ],
         );
 
-        User::updateOrCreate(['email' => 'recepcion@fitcontrol.test'], ['rol_id' => Rol::where('codigo', Rol::RECEPCIONISTA)->valueOrFail('id'), 'name' => 'Recepción Demo', 'username' => 'recepcion', 'password' => Hash::make('12345678')]);
+        User::updateOrCreate(['email' => 'recepcion@fitcontrol.test'], ['rol_id' => Rol::where('codigo', Rol::RECEPCIONISTA)->valueOrFail('id'), 'name' => 'Recepción Demo', 'username' => 'recepcion', 'password' => Hash::make('12345678'), 'email_verified_at' => now()]);
 
         User::updateOrCreate(
             ['email' => 'entrenador@fitcontrol.test'],
@@ -30,6 +31,7 @@ class UsuarioApiSeeder extends Seeder
                 'name' => 'Entrenador Demo',
                 'username' => 'entrenador',
                 'password' => Hash::make('12345678'),
+                'email_verified_at' => now(),
             ],
         );
 
@@ -40,6 +42,7 @@ class UsuarioApiSeeder extends Seeder
                 'name' => 'Juan Pérez',
                 'username' => 'juan.perez',
                 'password' => Hash::make('12345678'),
+                'email_verified_at' => now(),
             ],
         );
     }

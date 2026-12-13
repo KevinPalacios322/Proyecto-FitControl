@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\EstadoMembresia;
+use App\Models\Cliente;
 use App\Models\Membresia;
 use App\Models\TipoMembresia;
 use Illuminate\Support\Carbon;
@@ -14,6 +15,10 @@ class MembresiaService
     public function crear(array $datos): Membresia
     {
         return DB::transaction(function () use ($datos): Membresia {
+            $cliente = Cliente::with('usuario')->findOrFail($datos['cliente_id']);
+            if (! $cliente->usuario?->hasVerifiedEmail()) {
+                throw ValidationException::withMessages(['cliente_id' => 'El cliente debe verificar su correo antes de asignarle una membresia.']);
+            }
             $tieneMembresia = Membresia::where('cliente_id', $datos['cliente_id'])->whereDate('fecha_fin', '>=', today())->whereHas('estadoMembresia', fn ($estado) => $estado->whereIn('codigo', [EstadoMembresia::PENDIENTE, EstadoMembresia::ACTIVA]))->lockForUpdate()->exists();
             if ($tieneMembresia) {
                 throw ValidationException::withMessages(['cliente_id' => 'El cliente ya tiene una membresía activa o pendiente de pago.']);

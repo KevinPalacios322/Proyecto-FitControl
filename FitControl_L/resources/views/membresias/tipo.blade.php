@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', $tipo->nombre . ' | FitControl')
+@section('content')
+<div class="d-flex justify-content-between mb-4"><div><h1 class="page-title h2 mb-1">{{ $tipo->nombre }}</h1><p class="text-secondary mb-0">L {{ $tipo->precio_base }} · {{ $tipo->duracion_dias }} días@if($tipo->incluye_entrenador) · Incluye entrenador@endif</p></div><a class="btn btn-outline-primary" href="{{ route('membresias.index') }}">Ver planes</a></div><div class="card"><div class="card-body"><h2 class="h5 mb-3">Clientes que pertenecen a este plan</h2><div class="table-responsive"><table class="table"><thead><tr><th>Cliente</th><th>Inicio</th><th>Fin</th><th>Estado</th></tr></thead><tbody>@forelse($membresias as $membresia)<tr><td>{{ $membresia->cliente->nombre }} {{ $membresia->cliente->apellido }}</td><td>{{ $membresia->fecha_inicio->format('d/m/Y') }}</td><td>{{ $membresia->fecha_fin->format('d/m/Y') }}</td><td>{{ $membresia->estadoMembresia->nombre }}</td></tr>@empty<tr><td colspan="4" class="text-center py-4">Aún no hay clientes en este plan.</td></tr>@endforelse</tbody></table></div></div></div>{{ $membresias->links() }}
+@endsection

@@ -21,8 +21,6 @@ class StoreClienteRequest extends FormRequest
             'telefono' => ['required', 'string', 'max:25'],
             'correo' => ['required', 'email', 'max:255', 'unique:clientes,correo', 'unique:users,email'],
             'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
-            'username' => ['required', 'string', 'min:4', 'max:100', 'unique:users,username'],
-            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
         ];
     }
 }

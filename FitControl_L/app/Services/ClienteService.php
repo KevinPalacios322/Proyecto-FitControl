@@ -13,31 +13,43 @@ class ClienteService
 {
     public function crear(array $datos): Cliente
     {
-        return DB::transaction(function () use ($datos): Cliente {
+        $cliente = DB::transaction(function () use ($datos): Cliente {
             $ultimoId = Cliente::withTrashed()->lockForUpdate()->orderByDesc('id')->value('id') ?? 0;
-            $usuario = User::create(['rol_id' => Rol::where('codigo', Rol::CLIENTE)->valueOrFail('id'), 'name' => "{$datos['nombre']} {$datos['apellido']}", 'email' => $datos['correo'], 'username' => $datos['username'], 'password' => Hash::make($datos['password'])]);
+            $credenciales = app(CredencialTemporalService::class);
+            $temporal = $credenciales->password();
+            $usuario = User::create(['rol_id' => Rol::where('codigo', Rol::CLIENTE)->valueOrFail('id'), 'name' => "{$datos['nombre']} {$datos['apellido']}", 'email' => $datos['correo'], 'username' => $credenciales->username("{$datos['nombre']} {$datos['apellido']}", substr($datos['fecha_nacimiento'], 0, 4)), 'password' => Hash::make($temporal), 'temporary_password' => $temporal]);
             $cliente = new Cliente(Arr::only($datos, ['nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento']) + ['user_id' => $usuario->id, 'numero_socio' => sprintf('SOC-%06d', $ultimoId + 1)]);
             $cliente->save();
 
             return $cliente;
         });
+
+        $cliente->usuario->sendEmailVerificationNotification();
+
+        return $cliente;
     }
 
     public function actualizar(Cliente $cliente, array $datos): Cliente
     {
-        return DB::transaction(function () use ($cliente, $datos): Cliente {
+        $resultado = DB::transaction(function () use ($cliente, $datos): array {
             $cliente = Cliente::lockForUpdate()->findOrFail($cliente->id);
             $cliente->fill(Arr::only($datos, ['nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento']));
             $cliente->save();
             $usuario = User::lockForUpdate()->findOrFail($cliente->user_id);
-            $usuario->fill(['name' => "{$cliente->nombre} {$cliente->apellido}", 'email' => $cliente->correo, 'username' => $datos['username']]);
+            $correoAnterior = $usuario->email;
+            $usuario->fill(['name' => "{$cliente->nombre} {$cliente->apellido}", 'email' => $cliente->correo]);
+            if ($correoAnterior !== $cliente->correo) $usuario->email_verified_at = null;
             if (! empty($datos['password'])) {
                 $usuario->password = Hash::make($datos['password']);
             }
             $usuario->save();
 
-            return $cliente;
+            return ['cliente' => $cliente, 'debe_verificar' => $correoAnterior !== $cliente->correo];
         });
+
+        if ($resultado['debe_verificar']) $resultado['cliente']->usuario->sendEmailVerificationNotification();
+
+        return $resultado['cliente'];
     }
 
     public function eliminar(Cliente $cliente): void

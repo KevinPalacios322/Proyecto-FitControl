@@ -4,7 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Rol;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -26,6 +30,74 @@ class AuthenticationTest extends TestCase
 
         $response->assertRedirect('/');
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_un_usuario_puede_iniciar_sesion_en_la_web_con_su_correo(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'recepcion@fitcontrol.test',
+            'password' => '12345678',
+        ]);
+
+        $response = $this->post('/login', [
+            'login' => 'recepcion@fitcontrol.test',
+            'password' => '12345678',
+        ]);
+
+        $response->assertRedirect('/');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_un_usuario_sin_correo_verificado_no_puede_iniciar_sesion(): void
+    {
+        $user = User::factory()->unverified()->create([
+            'username' => 'sinverificar',
+            'password' => '12345678',
+        ]);
+
+        $this->post('/login', ['username' => 'sinverificar', 'password' => '12345678'])
+            ->assertRedirect('/verificar-correo');
+        $this->assertGuest();
+
+        $this->postJson('/api/login', ['username' => 'sinverificar', 'password' => '12345678'])
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Debes verificar tu correo antes de iniciar sesion.');
+    }
+
+    public function test_se_puede_reenviar_enlace_de_verificacion(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unverified()->create(['email' => 'pendiente@fitcontrol.test']);
+
+        $this->post('/verificar-correo/reenvio', ['email' => $user->email])
+            ->assertSessionHas('success');
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_un_usuario_puede_restablecer_su_contrasena(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'ana@fitcontrol.test']);
+
+        $this->post('/recuperar-contrasena', ['email' => $user->email])
+            ->assertSessionHas('success');
+
+        $token = null;
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use (&$token): bool {
+            $token = $notification->token;
+
+            return true;
+        });
+
+        $this->post('/restablecer-contrasena', [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'nueva-clave-123',
+            'password_confirmation' => 'nueva-clave-123',
+        ])->assertRedirect('/login');
+
+        $this->assertTrue(Hash::check('nueva-clave-123', $user->fresh()->password));
     }
 
     public function test_un_usuario_puede_iniciar_sesion_y_consultar_su_perfil_por_api(): void
@@ -85,5 +157,10 @@ class AuthenticationTest extends TestCase
         ])->assertCreated()
             ->assertJsonPath('numero_socio', 'SOC-000001')
             ->assertJsonPath('correo', 'ana.lopez@fitcontrol.test');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'ana.lopez@fitcontrol.test',
+            'username' => 'ana.lopez99',
+        ]);
     }
 }

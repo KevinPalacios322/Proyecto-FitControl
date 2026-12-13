@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Cliente;
 use App\Models\Ejercicio;
+use App\Models\GrupoMuscular;
 use App\Models\Rol;
 use App\Models\Rutina;
 use App\Models\RutinaDia;
@@ -38,7 +39,7 @@ class RutinaController extends Controller
     {
         $rutina->load('cliente', 'dias.ejercicios.ejercicio');
         abort_unless($service->puedeGestionar(auth()->user(), $rutina->cliente), 403);
-        return view('rutinas.show', ['rutina' => $rutina, 'ejercicios' => Ejercicio::with('estadoEjercicio')->whereHas('estadoEjercicio', fn ($q) => $q->where('codigo', 'activo'))->orderBy('nombre')->get()]);
+        return view('rutinas.show', ['rutina' => $rutina, 'ejercicios' => Ejercicio::with('grupoMuscular')->whereHas('estadoEjercicio', fn ($q) => $q->where('codigo', 'activo'))->orderBy('nombre')->get(), 'grupos' => GrupoMuscular::where('activo', true)->orderBy('nombre')->get()]);
     }
 
     public function destroy(Rutina $rutina, RutinaService $service): RedirectResponse
@@ -50,8 +51,8 @@ class RutinaController extends Controller
     public function agregarEjercicio(Request $request, Rutina $rutina, RutinaDia $dia, RutinaService $service): RedirectResponse
     {
         abort_unless($dia->rutina_id === $rutina->id, 404);
-        $datos = $request->validate(['ejercicio_id' => ['required', 'integer', 'exists:ejercicios,id'], 'series_objetivo' => ['required', 'integer', 'min:1', 'max:20'], 'repeticiones_objetivo' => ['required', 'string', 'max:30'], 'descanso_segundos' => ['required', 'integer', 'min:0', 'max:3600'], 'notas' => ['nullable', 'string', 'max:1000']]);
-        $service->agregarEjercicio($request->user(), $dia, $datos);
+        $datos = $request->validate(['ejercicio_ids' => ['required', 'array', 'min:1', 'max:20'], 'ejercicio_ids.*' => ['integer', 'distinct', 'exists:ejercicios,id'], 'series_objetivo' => ['required', 'integer', 'min:1', 'max:20'], 'repeticiones_objetivo' => ['required', 'string', 'max:30'], 'descanso_segundos' => ['required', 'integer', 'min:0', 'max:3600'], 'notas' => ['nullable', 'string', 'max:1000']]);
+        foreach ($datos['ejercicio_ids'] as $ejercicioId) $service->agregarEjercicio($request->user(), $dia, $datos + ['ejercicio_id' => $ejercicioId]);
         return back()->with('success', 'Ejercicio agregado al día.');
     }
 

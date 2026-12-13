@@ -17,7 +17,9 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => ['required', 'string', 'max:255'],
+            'login' => ['nullable', 'string', 'max:255', 'required_without:username'],
+            // Se conserva el campo para la API y compatibilidad con clientes existentes.
+            'username' => ['nullable', 'string', 'max:255', 'required_without:login'],
             'password' => ['required', 'string', 'min:8', 'max:255'],
         ];
     }

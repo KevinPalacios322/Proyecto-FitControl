@@ -20,6 +20,10 @@ class AuthController extends Controller
             return response()->json(['message' => 'Credenciales incorrectas.'], 401);
         }
 
+        if (! $user->hasVerifiedEmail()) {
+            return response()->json(['message' => 'Debes verificar tu correo antes de iniciar sesion.'], 403);
+        }
+
         $token = $user->createToken('api', ['*'], now()->addHours(2))->plainTextToken;
 
         return response()->json([

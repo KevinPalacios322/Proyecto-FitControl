@@ -18,12 +18,20 @@ class MembresiaController extends Controller
 {
     public function index(IndexMembresiaRequest $r, MembresiaQuery $q): View
     {
-        return view('membresias.index', ['membresias' => $q->paginar($r->validated())]);
+        return view('membresias.index', ['membresias' => $q->paginar($r->validated()), 'tipos' => TipoMembresia::where('activo', true)->orderBy('precio_base')->get()]);
+    }
+
+    public function tipo(TipoMembresia $tipo): View
+    {
+        $membresias = $tipo->membresias()->with(['cliente', 'estadoMembresia'])->latest('fecha_fin')->paginate(15);
+        return view('membresias.tipo', compact('tipo', 'membresias'));
     }
 
     public function create(): View
     {
-        $clientes = Cliente::whereDoesntHave('membresias', fn ($query) => $query->whereDate('fecha_fin', '>=', today())->whereHas('estadoMembresia', fn ($estado) => $estado->whereIn('codigo', [EstadoMembresia::PENDIENTE, EstadoMembresia::ACTIVA])))->orderBy('nombre')->get();
+        $clientes = Cliente::whereHas('usuario', fn ($usuario) => $usuario->whereNotNull('email_verified_at'))
+            ->whereDoesntHave('membresias', fn ($query) => $query->whereDate('fecha_fin', '>=', today())->whereHas('estadoMembresia', fn ($estado) => $estado->whereIn('codigo', [EstadoMembresia::PENDIENTE, EstadoMembresia::ACTIVA])))
+            ->orderBy('nombre')->get();
         $renovacion = request('cliente_id') ? Membresia::where('cliente_id', request('cliente_id'))->latest('fecha_fin')->first() : null;
 
         return view('membresias.create', ['clientes' => $clientes, 'tipos' => TipoMembresia::where('activo', true)->orderBy('nombre')->get(), 'renovacion' => $renovacion]);

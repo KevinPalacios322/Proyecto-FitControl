@@ -21,16 +21,17 @@ class MisClientesController extends Controller
     public function show(Request $request, Cliente $cliente): View
     {
         $this->verificarAsignacion($request, $cliente);
-        $cliente->load(['rutinas.dias.ejercicios.ejercicio', 'objetivo', 'progresos', 'notasEntrenador.entrenador']);
-        $sesiones = SesionEntrenamiento::where('cliente_id', $cliente->id)->with('dia.rutina')->whereNotNull('finalizada_en')->latest('fecha')->limit(10)->get();
+        $cliente->load(['rutinas.dias.ejercicios.ejercicio', 'objetivo', 'progresos', 'notasEntrenador.entrenador', 'notasEntrenador.rutina']);
+        $sesiones = SesionEntrenamiento::where('cliente_id', $cliente->id)->with(['dia.rutina', 'registrosEjercicio.rutinaEjercicio.ejercicio', 'registrosEjercicio.series'])->whereNotNull('finalizada_en')->latest('fecha')->limit(10)->get();
         return view('entrenador.clientes.show', compact('cliente', 'sesiones'));
     }
 
     public function guardarNota(Request $request, Cliente $cliente): RedirectResponse
     {
         $this->verificarAsignacion($request, $cliente);
-        $datos = $request->validate(['contenido' => ['required', 'string', 'max:2000']]);
-        (new NotaEntrenador(['cliente_id' => $cliente->id, 'entrenador_id' => $request->user()->id, 'contenido' => $datos['contenido']]))->save();
+        $datos = $request->validate(['rutina_id' => ['required', 'integer', 'exists:rutinas,id'], 'contenido' => ['required', 'string', 'max:2000']]);
+        abort_unless($cliente->rutinas()->whereKey($datos['rutina_id'])->exists(), 422);
+        (new NotaEntrenador(['cliente_id' => $cliente->id, 'rutina_id' => $datos['rutina_id'], 'entrenador_id' => $request->user()->id, 'contenido' => $datos['contenido']]))->save();
         return back()->with('success', 'Nota guardada para el cliente.');
     }
 

@@ -9,7 +9,7 @@ class Ejercicio extends ModelBase
 {
     protected $table = 'ejercicios';
 
-    protected $fillable = ['codigo', 'nombre', 'descripcion', 'instrucciones', 'grupo_muscular_id', 'estado_ejercicio_id'];
+    protected $fillable = ['codigo', 'nombre', 'descripcion', 'instrucciones', 'video_url', 'grupo_muscular_id', 'estado_ejercicio_id'];
 
     public function grupoMuscular(): BelongsTo
     {

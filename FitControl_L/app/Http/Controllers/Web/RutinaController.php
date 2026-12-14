@@ -23,9 +23,13 @@ class RutinaController extends Controller
         return view('rutinas.index', compact('rutinas'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('rutinas.create', ['clientes' => $this->clientesDisponibles()]);
+        $clientes = $this->clientesDisponibles();
+        $clienteSeleccionado = $request->filled('cliente_id') ? $clientes->firstWhere('id', (int) $request->cliente_id) : ($clientes->count() === 1 ? $clientes->first() : null);
+        abort_if($request->filled('cliente_id') && ! $clienteSeleccionado, 403);
+
+        return view('rutinas.create', compact('clientes', 'clienteSeleccionado'));
     }
 
     public function store(Request $request, RutinaService $service): RedirectResponse
@@ -39,7 +43,8 @@ class RutinaController extends Controller
     {
         $rutina->load('cliente', 'dias.ejercicios.ejercicio');
         abort_unless($service->puedeGestionar(auth()->user(), $rutina->cliente), 403);
-        return view('rutinas.show', ['rutina' => $rutina, 'ejercicios' => Ejercicio::with('grupoMuscular')->whereHas('estadoEjercicio', fn ($q) => $q->where('codigo', 'activo'))->orderBy('nombre')->get(), 'grupos' => GrupoMuscular::where('activo', true)->orderBy('nombre')->get()]);
+        $puedeDefinirParametros = ! auth()->user()->tieneRol(Rol::CLIENTE) || $rutina->cliente->entrenadores()->exists();
+        return view('rutinas.show', ['rutina' => $rutina, 'ejercicios' => Ejercicio::with('grupoMuscular')->whereHas('estadoEjercicio', fn ($q) => $q->where('codigo', 'activo'))->orderBy('nombre')->get(), 'grupos' => GrupoMuscular::where('activo', true)->orderBy('nombre')->get(), 'puedeDefinirParametros' => $puedeDefinirParametros]);
     }
 
     public function destroy(Rutina $rutina, RutinaService $service): RedirectResponse
@@ -51,9 +56,12 @@ class RutinaController extends Controller
     public function agregarEjercicio(Request $request, Rutina $rutina, RutinaDia $dia, RutinaService $service): RedirectResponse
     {
         abort_unless($dia->rutina_id === $rutina->id, 404);
-        $datos = $request->validate(['ejercicio_ids' => ['required', 'array', 'min:1', 'max:20'], 'ejercicio_ids.*' => ['integer', 'distinct', 'exists:ejercicios,id'], 'series_objetivo' => ['required', 'integer', 'min:1', 'max:20'], 'repeticiones_objetivo' => ['required', 'string', 'max:30'], 'descanso_segundos' => ['required', 'integer', 'min:0', 'max:3600'], 'notas' => ['nullable', 'string', 'max:1000']]);
+        $sinEntrenador = $request->user()->tieneRol(Rol::CLIENTE) && ! $rutina->cliente->entrenadores()->exists();
+        $datos = $request->validate(['ejercicio_ids' => ['required', 'array', 'min:1', 'max:20'], 'ejercicio_ids.*' => ['integer', 'distinct', 'exists:ejercicios,id'], 'series_objetivo' => [$sinEntrenador ? 'nullable' : 'required', 'integer', 'min:1', 'max:20'], 'repeticiones_objetivo' => [$sinEntrenador ? 'nullable' : 'required', 'string', 'max:30'], 'descanso_segundos' => [$sinEntrenador ? 'nullable' : 'required', 'integer', 'min:0', 'max:3600'], 'notas' => ['nullable', 'string', 'max:1000']]);
+        if ($sinEntrenador) $datos += ['series_objetivo' => 0, 'repeticiones_objetivo' => '', 'descanso_segundos' => 0, 'parametros_definidos' => false];
+        else $datos['parametros_definidos'] = true;
         foreach ($datos['ejercicio_ids'] as $ejercicioId) $service->agregarEjercicio($request->user(), $dia, $datos + ['ejercicio_id' => $ejercicioId]);
-        return back()->with('success', 'Ejercicio agregado al día.');
+        return redirect()->to(route('rutinas.show', $rutina).'#d'.$dia->id)->with('success', 'Ejercicios agregados al día.');
     }
 
     private function clientesDisponibles()

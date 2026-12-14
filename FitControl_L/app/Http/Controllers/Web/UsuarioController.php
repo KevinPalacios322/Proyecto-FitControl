@@ -9,6 +9,7 @@ use App\Services\CredencialTemporalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -28,10 +29,12 @@ class UsuarioController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $datos = $this->validar($request);
+        unset($datos['foto']);
         $rol = Rol::findOrFail($datos['rol_id']);
         $credenciales = app(CredencialTemporalService::class);
         $temporal = $credenciales->password();
-        $usuario = User::create($datos + ['username' => $credenciales->username($datos['name']), 'password' => Hash::make($temporal), 'temporary_password' => $temporal]);
+        $foto = $request->hasFile('foto') ? $request->file('foto')->store('perfiles', 'public') : null;
+        $usuario = User::create($datos + ['foto' => $foto, 'username' => $credenciales->username($datos['name']), 'password' => Hash::make($temporal), 'temporary_password' => $temporal]);
         $usuario->sendEmailVerificationNotification();
         return redirect()->route('usuarios.index')->with('success', 'Usuario creado. Debe verificar su correo antes de iniciar sesion.');
     }
@@ -46,8 +49,13 @@ class UsuarioController extends Controller
     {
         $this->verificarPersonal($usuario);
         $datos = $this->validar($request, $usuario);
+        unset($datos['foto']);
         $correoAnterior = $usuario->email;
         $usuario->fill($datos);
+        if ($request->hasFile('foto')) {
+            if ($usuario->foto) Storage::disk('public')->delete($usuario->foto);
+            $usuario->foto = $request->file('foto')->store('perfiles', 'public');
+        }
         if ($correoAnterior !== $usuario->email) $usuario->email_verified_at = null;
         $usuario->save();
         if ($correoAnterior !== $usuario->email) $usuario->sendEmailVerificationNotification();
@@ -66,7 +74,7 @@ class UsuarioController extends Controller
     private function validar(Request $request, ?User $usuario = null): array
     {
         $roles = $this->rolesPersonal()->pluck('id')->all();
-        return $request->validate(['rol_id' => ['required', Rule::in($roles)], 'name' => ['required', 'string', 'max:100'], 'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario?->id)]]);
+        return $request->validate(['rol_id' => ['required', Rule::in($roles)], 'name' => ['required', 'string', 'max:100'], 'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario?->id)], 'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']]);
     }
 
     private function rolesPersonal()

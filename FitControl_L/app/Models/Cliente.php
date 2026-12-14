@@ -57,4 +57,5 @@ class Cliente extends ModelBase
     {
         return $this->hasMany(NotaEntrenador::class, 'cliente_id')->latest();
     }
+    public function tarjeta(): HasOne { return $this->hasOne(TarjetaCliente::class, 'cliente_id'); }
 }

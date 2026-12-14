@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Notifications\CredencialesConfirmadas;
+use App\Models\EstadoPago;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,7 +24,8 @@ class EmailVerificationController extends Controller
 
         if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
-            if ($user->temporary_password) {
+            $puedeRecibirCredenciales = ! $user->cliente || $user->cliente->membresias()->whereHas('pagos.estadoPago', fn ($q) => $q->where('codigo', EstadoPago::CONFIRMADO))->exists();
+            if ($user->temporary_password && $puedeRecibirCredenciales) {
                 $user->notify(new CredencialesConfirmadas($user->username, $user->temporary_password));
                 $user->temporary_password = null;
                 $user->save();

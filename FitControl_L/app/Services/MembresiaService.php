@@ -14,11 +14,8 @@ class MembresiaService
 {
     public function crear(array $datos): Membresia
     {
-        return DB::transaction(function () use ($datos): Membresia {
+        $membresia = DB::transaction(function () use ($datos): Membresia {
             $cliente = Cliente::with('usuario')->findOrFail($datos['cliente_id']);
-            if (! $cliente->usuario?->hasVerifiedEmail()) {
-                throw ValidationException::withMessages(['cliente_id' => 'El cliente debe verificar su correo antes de asignarle una membresia.']);
-            }
             $tieneMembresia = Membresia::where('cliente_id', $datos['cliente_id'])->whereDate('fecha_fin', '>=', today())->whereHas('estadoMembresia', fn ($estado) => $estado->whereIn('codigo', [EstadoMembresia::PENDIENTE, EstadoMembresia::ACTIVA]))->lockForUpdate()->exists();
             if ($tieneMembresia) {
                 throw ValidationException::withMessages(['cliente_id' => 'El cliente ya tiene una membresía activa o pendiente de pago.']);
@@ -32,12 +29,17 @@ class MembresiaService
 
             return $membresia;
         });
+
+        return $membresia;
     }
 
     public function actualizar(Membresia $membresia, array $datos): Membresia
     {
         return DB::transaction(function () use ($membresia, $datos): Membresia {
             $membresia = Membresia::lockForUpdate()->findOrFail($membresia->id);
+            if (! $membresia->estadoMembresia()->where('codigo', EstadoMembresia::PENDIENTE)->exists() || $membresia->pagos()->exists()) {
+                throw ValidationException::withMessages(['membresia' => 'Solo se pueden modificar membresías pendientes sin pagos registrados.']);
+            }
             $tipo = TipoMembresia::lockForUpdate()->findOrFail($datos['tipo_membresia_id']);
             $inicio = Carbon::parse($datos['fecha_inicio']);
 

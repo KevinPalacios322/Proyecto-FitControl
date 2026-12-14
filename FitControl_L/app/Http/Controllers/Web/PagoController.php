@@ -26,14 +26,14 @@ class PagoController extends Controller
 
     public function create(): View
     {
-        return view('pagos.create', ['membresias' => Membresia::with('cliente')->whereDoesntHave('pagos')->get(), 'metodos' => MetodoPago::where('activo', true)->get()]);
+        return view('pagos.create', ['membresias' => Membresia::with(['cliente.tarjeta', 'tipoMembresia'])->whereDoesntHave('pagos')->get(), 'metodoTarjeta' => MetodoPago::where('codigo', 'tarjeta')->where('activo', true)->firstOrFail()]);
     }
 
     public function store(StorePagoRequest $r, PagoService $s): RedirectResponse
     {
-        $s->crear($r->validated());
+        $pago = $s->crear($r->validated());
 
-        return redirect()->route('pagos.index')->with('success', 'Pago pendiente creado.');
+        return redirect()->route('clientes.show', $pago->membresia->cliente_id)->with('success', 'Pago con tarjeta confirmado. La membresía fue activada y el recibo se envió al correo.');
     }
 
     public function confirmar(Pago $pago, PagoService $s): RedirectResponse
@@ -41,6 +41,14 @@ class PagoController extends Controller
         $s->confirmar($pago);
 
         return back()->with('success', 'Pago confirmado y recibo generado.');
+    }
+
+    public function anular(Request $request, Pago $pago, PagoService $service): RedirectResponse
+    {
+        $datos = $request->validate(['motivo_anulacion' => ['required', 'string', 'min:5', 'max:500']]);
+        $service->anular($pago, $datos['motivo_anulacion']);
+
+        return back()->with('success', 'Pago anulado. La membresia volvio a pendiente de pago.');
     }
 
     public function recibo(Request $request, Pago $pago, ReciboService $recibos)

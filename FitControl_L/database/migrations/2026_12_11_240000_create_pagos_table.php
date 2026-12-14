@@ -17,6 +17,8 @@ return new class extends Migration
             $table->decimal('monto', 10, 2);
             $table->dateTime('fecha_pago')->nullable();
             $table->string('referencia')->nullable();
+            $table->string('motivo_anulacion', 500)->nullable();
+            $table->dateTime('anulado_en')->nullable();
             $table->integer('created_by');
             $table->integer('updated_by')->nullable();
             $table->integer('deleted_by')->nullable();

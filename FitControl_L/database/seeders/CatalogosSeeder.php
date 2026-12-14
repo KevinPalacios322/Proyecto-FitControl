@@ -81,7 +81,11 @@ class CatalogosSeeder extends Seeder
             ['codigo' => 'espalda', 'nombre' => 'Espalda', 'activo' => true],
             ['codigo' => 'piernas', 'nombre' => 'Piernas', 'activo' => true],
             ['codigo' => 'hombros', 'nombre' => 'Hombros', 'activo' => true],
-            ['codigo' => 'brazos', 'nombre' => 'Brazos', 'activo' => true],
+            ['codigo' => 'biceps', 'nombre' => 'Bíceps', 'activo' => true],
+            ['codigo' => 'triceps', 'nombre' => 'Tríceps', 'activo' => true],
+            ['codigo' => 'braquial', 'nombre' => 'Braquial', 'activo' => true],
+            ['codigo' => 'antebrazos', 'nombre' => 'Antebrazos', 'activo' => true],
+            ['codigo' => 'brazos', 'nombre' => 'Brazos (legado)', 'activo' => false],
             ['codigo' => 'core', 'nombre' => 'Core', 'activo' => true],
         ] as $grupo) {
             GrupoMuscular::updateOrCreate(['codigo' => $grupo['codigo']], $grupo);

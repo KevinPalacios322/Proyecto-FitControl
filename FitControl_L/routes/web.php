@@ -16,6 +16,7 @@ use App\Http\Controllers\Web\UsuarioController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\ReporteController;
 use App\Http\Controllers\Web\EmailVerificationController;
+use App\Http\Controllers\Web\TarjetaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -44,6 +45,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/rutinas/{rutina}/dias/{dia}/ejercicios', [RutinaController::class, 'agregarEjercicio'])->name('rutinas.dias.ejercicios.store');
     });
     Route::middleware('rol:cliente')->group(function (): void {
+        Route::post('/mi-perfil/foto', [PerfilController::class, 'actualizarFoto'])->name('perfil.foto.update');
         Route::get('/progreso', [ProgresoController::class, 'index'])->name('progreso.index');
         Route::post('/progreso/objetivo', [ProgresoController::class, 'guardarObjetivo'])->name('progreso.objetivo');
         Route::post('/progreso/registro', [ProgresoController::class, 'guardarRegistro'])->name('progreso.registro');
@@ -59,16 +61,23 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/asignaciones-entrenador', [AsignacionEntrenadorController::class, 'store'])->name('asignaciones.entrenador.store');
     Route::get('/clientes/papelera', [ClienteController::class, 'papelera'])->name('clientes.papelera');
     Route::post('/clientes/{id}/restaurar', [ClienteController::class, 'restaurar'])->whereNumber('id')->name('clientes.restaurar');
+    Route::get('/clientes/{cliente}/tarjeta', [TarjetaController::class, 'edit'])->name('clientes.tarjeta.edit');
+    Route::post('/clientes/{cliente}/tarjeta', [TarjetaController::class, 'update'])->name('clientes.tarjeta.update');
     Route::post('/clientes/{cliente}/reenviar-verificacion', [ClienteController::class, 'reenviarVerificacion'])->name('clientes.verificacion.reenviar');
     Route::resource('clientes', ClienteController::class);
+    Route::get('/clientes/{cliente}/membresias/create', [MembresiaController::class, 'createParaCliente'])->name('clientes.membresias.create');
+    Route::post('/clientes/{cliente}/membresias', [MembresiaController::class, 'storeParaCliente'])->name('clientes.membresias.store');
     Route::get('/membresias', [MembresiaController::class, 'index'])->name('membresias.index');
     Route::get('/membresias/tipos/{tipo}', [MembresiaController::class, 'tipo'])->name('membresias.tipo');
     Route::get('/membresias/create', [MembresiaController::class, 'create'])->name('membresias.create');
     Route::post('/membresias', [MembresiaController::class, 'store'])->name('membresias.store');
+    Route::get('/membresias/{membresia}/edit', [MembresiaController::class, 'edit'])->name('membresias.edit');
+    Route::put('/membresias/{membresia}', [MembresiaController::class, 'update'])->name('membresias.update');
     Route::get('/pagos', [PagoController::class, 'index'])->name('pagos.index');
     Route::get('/pagos/create', [PagoController::class, 'create'])->name('pagos.create');
     Route::post('/pagos', [PagoController::class, 'store'])->name('pagos.store');
     Route::post('/pagos/{pago}/confirmar', [PagoController::class, 'confirmar'])->name('pagos.confirmar');
+    Route::post('/pagos/{pago}/anular', [PagoController::class, 'anular'])->name('pagos.anular');
     Route::get('/asistencias', [AsistenciaController::class, 'index'])->name('asistencias.index');
     Route::post('/asistencias', [AsistenciaController::class, 'store'])->name('asistencias.store');
     Route::post('/asistencias/{asistencia}/salida', [AsistenciaController::class, 'salida'])->name('asistencias.salida');

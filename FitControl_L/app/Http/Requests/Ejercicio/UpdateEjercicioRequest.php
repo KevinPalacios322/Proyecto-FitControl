@@ -21,6 +21,7 @@ class UpdateEjercicioRequest extends FormRequest
             'nombre' => ['required', 'string', 'max:150'],
             'descripcion' => ['nullable', 'string', 'max:2000'],
             'instrucciones' => ['required', 'string', 'max:5000'],
+            'video_url' => ['nullable', 'url', 'max:2048'],
             'grupo_muscular_id' => ['required', 'integer', Rule::exists('grupos_musculares', 'id')->where('activo', true)->whereNull('deleted_at')],
             'estado_ejercicio_id' => ['required', 'integer', Rule::exists('estados_ejercicio', 'id')->whereNull('deleted_at')],
             'equipamientos' => ['required', 'array', 'min:1'],

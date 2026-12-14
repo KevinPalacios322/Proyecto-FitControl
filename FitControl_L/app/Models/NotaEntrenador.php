@@ -8,7 +8,12 @@ class NotaEntrenador extends ModelBase
 {
     protected $table = 'notas_entrenador';
 
-    protected $fillable = ['cliente_id', 'entrenador_id', 'contenido'];
+    protected $fillable = ['cliente_id', 'rutina_id', 'entrenador_id', 'contenido', 'leida_en'];
+
+    protected function casts(): array
+    {
+        return ['leida_en' => 'datetime'];
+    }
 
     public function cliente(): BelongsTo
     {
@@ -18,5 +23,10 @@ class NotaEntrenador extends ModelBase
     public function entrenador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'entrenador_id');
+    }
+
+    public function rutina(): BelongsTo
+    {
+        return $this->belongsTo(Rutina::class, 'rutina_id');
     }
 }

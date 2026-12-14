@@ -21,6 +21,7 @@ class StoreClienteRequest extends FormRequest
             'telefono' => ['required', 'string', 'max:25'],
             'correo' => ['required', 'email', 'max:255', 'unique:clientes,correo', 'unique:users,email'],
             'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }

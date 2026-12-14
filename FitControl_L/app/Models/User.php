@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['rol_id', 'name', 'email', 'username', 'password', 'temporary_password'])]
+#[Fillable(['rol_id', 'name', 'email', 'foto', 'username', 'password', 'temporary_password'])]
 #[Hidden(['password', 'temporary_password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {

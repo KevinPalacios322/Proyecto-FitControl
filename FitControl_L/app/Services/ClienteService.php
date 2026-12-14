@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class ClienteService
 {
@@ -17,7 +18,8 @@ class ClienteService
             $ultimoId = Cliente::withTrashed()->lockForUpdate()->orderByDesc('id')->value('id') ?? 0;
             $credenciales = app(CredencialTemporalService::class);
             $temporal = $credenciales->password();
-            $usuario = User::create(['rol_id' => Rol::where('codigo', Rol::CLIENTE)->valueOrFail('id'), 'name' => "{$datos['nombre']} {$datos['apellido']}", 'email' => $datos['correo'], 'username' => $credenciales->username("{$datos['nombre']} {$datos['apellido']}", substr($datos['fecha_nacimiento'], 0, 4)), 'password' => Hash::make($temporal), 'temporary_password' => $temporal]);
+            $foto = isset($datos['foto']) ? $datos['foto']->store('perfiles', 'public') : null;
+            $usuario = User::create(['rol_id' => Rol::where('codigo', Rol::CLIENTE)->valueOrFail('id'), 'name' => "{$datos['nombre']} {$datos['apellido']}", 'email' => $datos['correo'], 'foto' => $foto, 'username' => $credenciales->username("{$datos['nombre']} {$datos['apellido']}", substr($datos['fecha_nacimiento'], 0, 4)), 'password' => Hash::make($temporal), 'temporary_password' => $temporal]);
             $cliente = new Cliente(Arr::only($datos, ['nombre', 'apellido', 'documento_identidad', 'telefono', 'correo', 'fecha_nacimiento']) + ['user_id' => $usuario->id, 'numero_socio' => sprintf('SOC-%06d', $ultimoId + 1)]);
             $cliente->save();
 
@@ -38,6 +40,10 @@ class ClienteService
             $usuario = User::lockForUpdate()->findOrFail($cliente->user_id);
             $correoAnterior = $usuario->email;
             $usuario->fill(['name' => "{$cliente->nombre} {$cliente->apellido}", 'email' => $cliente->correo]);
+            if (isset($datos['foto'])) {
+                if ($usuario->foto) Storage::disk('public')->delete($usuario->foto);
+                $usuario->foto = $datos['foto']->store('perfiles', 'public');
+            }
             if ($correoAnterior !== $cliente->correo) $usuario->email_verified_at = null;
             if (! empty($datos['password'])) {
                 $usuario->password = Hash::make($datos['password']);
@@ -46,8 +52,6 @@ class ClienteService
 
             return ['cliente' => $cliente, 'debe_verificar' => $correoAnterior !== $cliente->correo];
         });
-
-        if ($resultado['debe_verificar']) $resultado['cliente']->usuario->sendEmailVerificationNotification();
 
         return $resultado['cliente'];
     }

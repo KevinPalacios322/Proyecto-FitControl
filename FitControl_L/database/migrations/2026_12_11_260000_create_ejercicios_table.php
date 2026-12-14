@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('nombre');
             $table->text('descripcion')->nullable();
             $table->text('instrucciones');
+            $table->string('video_url', 2048)->nullable();
             $table->foreignId('grupo_muscular_id')->constrained('grupos_musculares')->restrictOnDelete();
             $table->foreignId('estado_ejercicio_id')->constrained('estados_ejercicio')->restrictOnDelete();
             $table->integer('created_by');

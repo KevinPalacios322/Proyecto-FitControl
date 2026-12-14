@@ -6,6 +6,7 @@
     <title>@yield('title', 'FitControl')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('css/fitcontrol.css') }}" rel="stylesheet">
+    <style>.avatar{overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.avatar-lg{width:88px;height:88px;font-size:2rem}</style>
 </head>
 <body>
 @auth
@@ -47,7 +48,7 @@
             <header class="topbar">
                 <span class="text-secondary small">Panel de control</span>
                 <div class="user-chip">
-                    <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                    <div class="avatar">@if(auth()->user()->foto)<img src="{{ asset('storage/'.auth()->user()->foto) }}" alt="Foto de perfil">@else{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}@endif</div>
                     <div>
                         <a class="text-decoration-none text-dark fw-semibold" href="{{ route('perfil.show') }}">{{ auth()->user()->name }}</a>
                         <div class="role-chip">{{ auth()->user()->rol->nombre }}</div>
@@ -61,6 +62,9 @@
             <main class="page-content">
                 @if(session('success'))
                     <div class="alert alert-success shadow-sm">{{ session('success') }}</div>
+                @endif
+                @if(session('error'))
+                    <div class="alert alert-danger shadow-sm">{{ session('error') }}</div>
                 @endif
                 @yield('content')
             </main>

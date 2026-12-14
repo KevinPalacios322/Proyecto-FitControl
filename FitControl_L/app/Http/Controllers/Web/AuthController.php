@@ -70,6 +70,8 @@ class AuthController extends Controller
             $vigente = $membresia && $membresia->estadoMembresia->permite_acceso && $membresia->fecha_inicio->lte(today()) && $membresia->fecha_fin->gte(today()) && $membresia->pagos()->whereHas('estadoPago', fn ($q) => $q->where('codigo', EstadoPago::CONFIRMADO))->exists();
             if (! $vigente) $alertas->push(['tipo' => 'danger', 'mensaje' => 'No tienes una membresia vigente. Solicita una renovacion en recepcion.', 'url' => route('perfil.show')]);
             elseif ($membresia->fecha_fin->lte(today()->copy()->addDays(7))) $alertas->push(['tipo' => 'warning', 'mensaje' => 'Tu membresia vence el '.$membresia->fecha_fin->format('d/m/Y').'.', 'url' => route('perfil.show')]);
+            $notasNuevas = $usuario->cliente->notasEntrenador()->whereNull('leida_en')->count();
+            if ($notasNuevas) $alertas->push(['tipo' => 'info', 'mensaje' => "Tienes $notasNuevas nota(s) nueva(s) de tu entrenador.", 'url' => route('perfil.show')]);
         }
 
         return view('dashboard', compact('usuario', 'alertas'));

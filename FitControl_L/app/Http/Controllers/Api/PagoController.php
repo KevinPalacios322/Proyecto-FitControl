@@ -19,4 +19,11 @@ class PagoController extends Controller
     {
         return response()->json($s->confirmar($pago)->load(['membresia', 'metodoPago', 'estadoPago']));
     }
+
+    public function anular(\Illuminate\Http\Request $request, Pago $pago, PagoService $service): JsonResponse
+    {
+        $datos = $request->validate(['motivo_anulacion' => ['required', 'string', 'min:5', 'max:500']]);
+
+        return response()->json($service->anular($pago, $datos['motivo_anulacion'])->load(['membresia', 'metodoPago', 'estadoPago']));
+    }
 }

@@ -23,6 +23,7 @@ class UpdateClienteRequest extends FormRequest
             'telefono' => ['required', 'string', 'max:25'],
             'correo' => ['required', 'email', 'max:255', Rule::unique('clientes', 'correo')->ignore($cliente->id), Rule::unique('users', 'email')->ignore($cliente->user_id)],
             'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }
